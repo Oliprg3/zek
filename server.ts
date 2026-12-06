@@ -25,6 +25,7 @@ const ALLOWED_TIMELINES = new Set([
   'Standard (2–4 weeks)',
   'Planned Project (1–3 months)',
   'Estimate / Consultation Only',
+  'Direct Project Inquiry',
 ]);
 
 interface InquiryInput {
@@ -44,6 +45,54 @@ interface ChannelResult {
   channel: 'email' | 'telegram';
   status: 'sent' | 'standby' | 'failed';
   detail: string;
+}
+
+interface StoredInquiryRecord {
+  referenceId: string;
+  submittedAt: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  service: string;
+  location: string;
+  dimensions: string;
+  timeline: string;
+  preferredReply: InquiryInput['preferredReply'];
+  estimateSummary: string;
+  details: string;
+  channels: ChannelResult[];
+  formattedDispatch: string;
+}
+
+const DATA_DIR = path.resolve(__dirname, 'data');
+const INQUIRIES_FILE = path.join(DATA_DIR, 'inquiries.json');
+
+function readStoredInquiries(): StoredInquiryRecord[] {
+  try {
+    if (!fs.existsSync(INQUIRIES_FILE)) {
+      return [];
+    }
+    const raw = fs.readFileSync(INQUIRIES_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as StoredInquiryRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function appendStoredInquiry(record: StoredInquiryRecord): boolean {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, {recursive: true});
+    }
+    const existing = readStoredInquiries();
+    const updated = [record, ...existing].slice(0, 200);
+    fs.writeFileSync(INQUIRIES_FILE, JSON.stringify(updated, null, 2), 'utf8');
+    return true;
+  } catch (err) {
+    console.error('Failed to persist inquiry record:', err);
+    return false;
+  }
 }
 
 const rateLimitStore = new Map<string, {count: number; resetAt: number}>();
@@ -191,7 +240,7 @@ async function dispatchTelegram(telegramHtml: string): Promise<ChannelResult> {
     return {
       channel: 'telegram',
       status: 'standby',
-      detail: 'Formatted for Telegram mobile dispatch. Configure TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in server secrets to enable live bot alerts.',
+      detail: 'Inquiry recorded in workshop queue. Tap "Send on Telegram" below to dispatch this pre-filled message directly.',
     };
   }
 
@@ -323,7 +372,7 @@ async function dispatchEmail(
   return {
     channel: 'email',
     status: 'standby',
-    detail: 'Formatted for workshop inbox delivery. Configure SMTP or Resend environment secrets for automatic email sending.',
+    detail: 'Inquiry recorded in workshop queue. Tap "Send via Email" below to send directly from your mail app.',
   };
 }
 
@@ -390,8 +439,8 @@ async function startServer() {
     if (!ALLOWED_SERVICES.has(service)) {
       fieldErrors.service = 'Please select one of our metalwork services.';
     }
-    if (details.length < 10) {
-      fieldErrors.details = 'Please describe your project scope in at least 10 characters.';
+    if (details.length < 3) {
+      fieldErrors.details = 'Please describe your project scope (at least 3 characters).';
     }
 
     if (Object.keys(fieldErrors).length > 0) {
@@ -436,10 +485,29 @@ async function startServer() {
       dispatchEmail(refId, sanitized, plainPreview, emailHtml),
     ]);
 
+    const channels = [telegramResult, emailResult];
+    const saved = appendStoredInquiry({
+      referenceId: refId,
+      submittedAt,
+      fullName: sanitized.fullName,
+      phone: sanitized.phone,
+      email: sanitized.email,
+      service: sanitized.service,
+      location: sanitized.location,
+      dimensions: sanitized.dimensions,
+      timeline: sanitized.timeline,
+      preferredReply: sanitized.preferredReply,
+      estimateSummary: sanitized.estimateSummary,
+      details: sanitized.details,
+      channels,
+      formattedDispatch: plainPreview,
+    });
+
     res.status(201).json({
       referenceId: refId,
       submittedAt,
-      channels: [telegramResult, emailResult],
+      saved,
+      channels,
       formattedDispatch: plainPreview,
     });
   });
