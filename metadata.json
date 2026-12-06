@@ -1,0 +1,6 @@
+{
+  "name": "Zekaryas General Metal Works",
+  "description": "Precision metal fabrication, custom structural steelwork, security doors, gates, window frames, and repair services with automated Email and Telegram project inquiry dispatch.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

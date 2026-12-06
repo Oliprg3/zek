@@ -1,0 +1,109 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Syne", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-alabaster: #F4F4F1;
+  --color-alabaster-elevated: #ECECE7;
+  --color-hairline: #D8D8D2;
+  --color-charcoal: #111111;
+  --color-charcoal-soft: #1B1B19;
+  --color-brass: #C85A17;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #F4F4F1;
+    color: #111111;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.dark {
+    background-color: #111111;
+    color: #F4F4F1;
+  }
+
+  body {
+    background-color: #F4F4F1;
+    color: #111111;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  html.dark body {
+    background-color: #111111;
+    color: #F4F4F1;
+  }
+
+  section[id] {
+    scroll-margin-top: 64px;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  /* Custom architectural range slider */
+  input[type="range"].arch-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 3px;
+    background: #D8D8D2;
+    outline: none;
+  }
+
+  html.dark input[type="range"].arch-slider {
+    background: #2D2D29;
+  }
+
+  input[type="range"].arch-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 1px;
+    background: #111111;
+    border: 2px solid #C85A17;
+    cursor: pointer;
+    transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html.dark input[type="range"].arch-slider::-webkit-slider-thumb {
+    background: #F4F4F1;
+    border: 2px solid #C85A17;
+  }
+
+  input[type="range"].arch-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+
+  input[type="range"].arch-slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 1px;
+    background: #111111;
+    border: 2px solid #C85A17;
+    cursor: pointer;
+  }
+
+  html.dark input[type="range"].arch-slider::-moz-range-thumb {
+    background: #F4F4F1;
+    border: 2px solid #C85A17;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
