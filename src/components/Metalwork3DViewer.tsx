@@ -919,7 +919,7 @@ export function Metalwork3DViewer({
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = isCharcoal ? 1.18 : 1.06;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(initW, initH);
+    renderer.setSize(initW, initH, false);
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -1283,15 +1283,32 @@ export function Metalwork3DViewer({
 
     controls.addEventListener('change', requestRender);
 
+    let lastObsW = Math.round(initW);
+    let lastObsH = Math.round(initH);
+    let resizeRafId = 0;
+
     const resizeObserver = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const w = Math.max(200, entry.contentRect.width);
-        const h = Math.max(200, entry.contentRect.height);
+      const entry = entries[entries.length - 1];
+      if (!entry) {
+        return;
+      }
+      const w = Math.max(200, Math.round(entry.contentRect.width));
+      const h = Math.max(200, Math.round(entry.contentRect.height));
+      if (w === lastObsW && h === lastObsH) {
+        return;
+      }
+      lastObsW = w;
+      lastObsH = h;
+      cancelAnimationFrame(resizeRafId);
+      resizeRafId = requestAnimationFrame(() => {
+        if (disposed) {
+          return;
+        }
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
+        renderer.setSize(w, h, false);
         requestRender();
-      }
+      });
     });
     resizeObserver.observe(container);
 
@@ -1328,6 +1345,7 @@ export function Metalwork3DViewer({
     return () => {
       disposed = true;
       cancelAnimationFrame(frameId);
+      cancelAnimationFrame(resizeRafId);
       clearTimeout(frameId);
       resizeObserver.disconnect();
       canvas.removeEventListener('pointermove', onPointerMove);
