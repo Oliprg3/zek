@@ -64,8 +64,7 @@ interface StoredInquiryRecord {
   formattedDispatch: string;
 }
 
-const DATA_DIR = path.resolve(__dirname, 'data');
-const INQUIRIES_FILE = path.join(DATA_DIR, 'inquiries.json');
+const INQUIRIES_FILE = path.resolve(__dirname, '.zmw-inquiries.json');
 
 function readStoredInquiries(): StoredInquiryRecord[] {
   try {
@@ -82,9 +81,6 @@ function readStoredInquiries(): StoredInquiryRecord[] {
 
 function appendStoredInquiry(record: StoredInquiryRecord): boolean {
   try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, {recursive: true});
-    }
     const existing = readStoredInquiries();
     const updated = [record, ...existing].slice(0, 200);
     fs.writeFileSync(INQUIRIES_FILE, JSON.stringify(updated, null, 2), 'utf8');
