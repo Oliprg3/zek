@@ -381,7 +381,7 @@ export function InquirySection({
                 >
                   <div className="flex items-start gap-3 border-b border-[#D8D8D2] pb-6 dark:border-[#2D2D29]">
                     <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[#C85A17]" />
-                    <div>
+                    <div className="w-full">
                       <div className="font-[family-name:var(--font-mono)] text-[11px] font-medium uppercase tracking-[0.12em] text-[#C85A17] tabular-nums">
                         SENT · REF {confirmation.referenceId} · {confirmation.submittedAt}
                       </div>
@@ -389,9 +389,28 @@ export function InquirySection({
                         Project inquiry sent
                       </h3>
                       <p className="mt-1.5 text-sm text-[#4A4A45] dark:text-[#A8A8A0]">
-                        Thank you, {fullName}. Your inquiry is saved and ready to send straight via
-                        Telegram or Email with one click below.
+                        Thank you, {fullName}. Your inquiry is saved and ready—send directly via
+                        Telegram or your Email app below with one click.
                       </p>
+
+                      <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                        <a
+                          href={`${WORKSHOP_CONTACT.telegramUrl}?text=${encodeURIComponent(confirmation.formattedDispatch)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex min-h-[44px] items-center gap-2 rounded-[2px] bg-[#111111] px-4 py-2 font-[family-name:var(--font-mono)] text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F4F4F1] transition-colors hover:bg-[#262623] dark:bg-[#F4F4F1] dark:text-[#111111] dark:hover:bg-white whitespace-nowrap"
+                        >
+                          <Send className="h-3.5 w-3.5 text-[#C85A17]" />
+                          Send on Telegram
+                        </a>
+                        <a
+                          href={`mailto:${WORKSHOP_CONTACT.email}?subject=${encodeURIComponent(`[${confirmation.referenceId}] ${service} Inquiry — ${fullName}`)}&body=${encodeURIComponent(confirmation.formattedDispatch)}`}
+                          className="inline-flex min-h-[44px] items-center gap-2 rounded-[2px] border border-[#D8D8D2] bg-[#F4F4F1] px-4 py-2 font-[family-name:var(--font-mono)] text-[10px] font-semibold uppercase tracking-[0.12em] text-[#111111] transition-colors hover:border-[#111111] dark:border-[#2D2D29] dark:bg-[#111111] dark:text-[#F4F4F1] dark:hover:border-[#F4F4F1] whitespace-nowrap"
+                        >
+                          <Mail className="h-3.5 w-3.5 text-[#C85A17]" />
+                          Send via Email
+                        </a>
+                      </div>
                     </div>
                   </div>
 
@@ -437,26 +456,7 @@ export function InquirySection({
                     </pre>
                   </div>
 
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#D8D8D2] pt-5 dark:border-[#2D2D29]">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <a
-                        href={`mailto:${WORKSHOP_CONTACT.email}?subject=${encodeURIComponent(`[${confirmation.referenceId}] ${service} Inquiry — ${fullName}`)}&body=${encodeURIComponent(confirmation.formattedDispatch)}`}
-                        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-[2px] border border-[#D8D8D2] bg-[#F4F4F1] px-4 py-2 font-[family-name:var(--font-mono)] text-[10px] font-semibold uppercase tracking-[0.12em] text-[#111111] hover:border-[#111111] dark:border-[#2D2D29] dark:bg-[#111111] dark:text-[#F4F4F1] dark:hover:border-[#F4F4F1] whitespace-nowrap"
-                      >
-                        <Mail className="h-3.5 w-3.5 text-[#C85A17]" />
-                        Send via Email
-                      </a>
-                      <a
-                        href={`${WORKSHOP_CONTACT.telegramUrl}?text=${encodeURIComponent(confirmation.formattedDispatch)}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-[2px] border border-[#D8D8D2] bg-[#F4F4F1] px-4 py-2 font-[family-name:var(--font-mono)] text-[10px] font-semibold uppercase tracking-[0.12em] text-[#111111] hover:border-[#111111] dark:border-[#2D2D29] dark:bg-[#111111] dark:text-[#F4F4F1] dark:hover:border-[#F4F4F1] whitespace-nowrap"
-                      >
-                        <Send className="h-3.5 w-3.5 text-[#C85A17]" />
-                        Send on Telegram
-                      </a>
-                    </div>
-
+                  <div className="mt-6 flex items-center justify-end border-t border-[#D8D8D2] pt-5 dark:border-[#2D2D29]">
                     <button
                       type="button"
                       onClick={handleReset}
